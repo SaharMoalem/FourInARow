@@ -19,7 +19,7 @@ The goal is simple — be the first player to connect four of your tokens in a r
 
 - Two Game Modes
 
-  🧠 Player vs CPU – Challenge an opponent with basic decision logic.
+  🧠 Player vs CPU – Challenge an AI opponent with basic decision logic.
 
   👥 Player vs Player – Play locally with a friend on the same computer.
 
