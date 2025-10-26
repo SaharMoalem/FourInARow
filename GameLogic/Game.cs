@@ -86,15 +86,86 @@ namespace FourInARowLogic
 
         internal bool ComputerMove()
         {
-            int randomCol = m_RandomComputerMove.Next(0, r_BoardWidth);
-            while (!m_NumberOfCols[randomCol].Enabled)
+            int bestCol = -1;
+            
+            for (int col = 0; col < r_BoardWidth; col++)
             {
-                randomCol = m_RandomComputerMove.Next(0, r_BoardWidth);
+                if (m_NumberOfCols[col].Enabled)
+                {
+                    if (wouldThisMoveWin(col, m_SecondPlayer.Symbol))
+                    {
+                        bestCol = col;
+                        break;
+                    }
+                }
+            }
+            
+            if (bestCol == -1)
+            {
+                for (int col = 0; col < r_BoardWidth; col++)
+                {
+                    if (m_NumberOfCols[col].Enabled)
+                    {
+                        if (wouldThisMoveWin(col, m_FirstPlayer.Symbol))
+                        {
+                            bestCol = col;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            if (bestCol == -1)
+            {
+                bestCol = findBestStrategicColumn();
             }
 
-            bool checkComputerWin = MakeMove(randomCol);
-            checkFullColumn(randomCol);
+            bool checkComputerWin = MakeMove(bestCol);
+            checkFullColumn(bestCol);
             return checkComputerWin;
+        }
+
+        private bool wouldThisMoveWin(int i_Column, char i_Symbol)
+        {
+            int rowToInsert = findRowToInsert(i_Column);
+            insertToBoard(rowToInsert, i_Column, i_Symbol);
+            bool wouldWin = checkIfVictory(rowToInsert, i_Column, i_Symbol);
+            m_ButtonsBoard[rowToInsert, i_Column].Text = "";
+            
+            return wouldWin;
+        }
+
+        private int findBestStrategicColumn()
+        {
+            int center = r_BoardWidth / 2;
+            
+            if (m_NumberOfCols[center].Enabled)
+            {
+                return center;
+            }
+            
+            for (int offset = 1; offset <= center; offset++)
+            {
+                if (center - offset >= 0 && m_NumberOfCols[center - offset].Enabled)
+                {
+                    return center - offset;
+                }
+
+                if (center + offset < r_BoardWidth && m_NumberOfCols[center + offset].Enabled)
+                {
+                    return center + offset;
+                }
+            }
+            
+            for (int col = 0; col < r_BoardWidth; col++)
+            {
+                if (m_NumberOfCols[col].Enabled)
+                {
+                    return col;
+                }
+            }
+            
+            return 0;
         }
 
         private int findRowToInsert(int i_Column)
